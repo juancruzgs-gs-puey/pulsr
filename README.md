@@ -63,7 +63,12 @@ Pulsr is not on the App Store — you build it yourself with Xcode. It takes abo
 4. On the iPhone: enable **Settings → Privacy & Security → Developer Mode**, and trust your developer certificate in **Settings → General → VPN & Device Management**. Do the same Developer Mode step on the watch (Settings → Privacy & Security on the watch).
 5. Open Pulsr → **Connect Apple Health** → allow all categories.
 
-The watch app installs automatically alongside the iPhone app (or from the Watch app on your iPhone → *Available Apps*).
+This branch installs the iPhone app only, so you can skip Developer Mode on the watch. Pulsr reads everything from Apple Health, where the watch already saves it. To build the watch app too, add this under the `Pulsr` target in `project.yml` and run `xcodegen`:
+
+```yaml
+    dependencies:
+      - target: PulsrWatch
+```
 
 > **Free Apple ID:** apps signed with a free account expire after 7 days — just press Run in Xcode again. A paid Apple Developer account ($99/yr) extends this to a year.
 

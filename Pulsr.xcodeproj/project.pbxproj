@@ -13,7 +13,6 @@
 		21451346808F8BDFBA2DE29C /* PulsrWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC325946F69CF79A78C5042C /* PulsrWatchApp.swift */; };
 		24F19C74B7DE8DB14833A2A7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03F58D092DB15B2013AC96B6 /* SettingsView.swift */; };
 		3925149408481006B379EC10 /* JournalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F0338D6E02163BA411643B5 /* JournalView.swift */; };
-		40384C854CCDF81EA1D1A136 /* PulsrWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = EB2C724B0E889BFCD59E56E1 /* PulsrWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		46029FA734BB010E9FC5C210 /* HaloOrb.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5C612607AED358BA04C90CE /* HaloOrb.swift */; };
 		4F76F6CD23B1F2680A019FCE /* MetricsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A98A386BB46328CE80A5C343 /* MetricsStore.swift */; };
 		50C71883022E91BCF4C48A2A /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29BF4C72A80BF1E4BB2157E6 /* Components.swift */; };
@@ -39,30 +38,6 @@
 		F151EF89CA6EB8B848038847 /* Insights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EF541C71B18425D3D82E04A /* Insights.swift */; };
 		F725C5533C1952A88AF39690 /* StressAndBodyAgeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A6F060283B83B120B4B97B9 /* StressAndBodyAgeViews.swift */; };
 /* End PBXBuildFile section */
-
-/* Begin PBXContainerItemProxy section */
-		001C500B0CC3CD708D30D219 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 0080ACC874085D4AEFD598FE /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 9D3AF1821A373BF30B88261E;
-			remoteInfo = PulsrWatch;
-		};
-/* End PBXContainerItemProxy section */
-
-/* Begin PBXCopyFilesBuildPhase section */
-		98DF0ADB30A188A8C8CBA126 /* Embed Watch Content */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
-			dstSubfolderSpec = 16;
-			files = (
-				40384C854CCDF81EA1D1A136 /* PulsrWatch.app in Embed Watch Content */,
-			);
-			name = "Embed Watch Content";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		03F58D092DB15B2013AC96B6 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -223,12 +198,10 @@
 			buildPhases = (
 				7419702B43E9F8656D2C3D9D /* Sources */,
 				94AA9D03F54D7931EBF47045 /* Resources */,
-				98DF0ADB30A188A8C8CBA126 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				5FC3716A2206F7D0382143C0 /* PBXTargetDependency */,
 			);
 			name = Pulsr;
 			packageProductDependencies = (
@@ -339,14 +312,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		5FC3716A2206F7D0382143C0 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 9D3AF1821A373BF30B88261E /* PulsrWatch */;
-			targetProxy = 001C500B0CC3CD708D30D219 /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		219B185299144CA354F9D4A6 /* Release */ = {

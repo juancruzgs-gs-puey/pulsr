@@ -21,8 +21,6 @@ targets:
     sources:
       - path: Shared
       - path: iOS
-    dependencies:
-      - target: PulsrWatch
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).pulsr
@@ -75,6 +73,5 @@ schemes:
     build:
       targets:
         Pulsr: all
-        PulsrWatch: all
     run:
       config: Debug
