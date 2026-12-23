@@ -49,6 +49,63 @@ final class RecoveryUITests: XCTestCase {
         shot("4-trends-30-days")
     }
 
+    /// The first mornings: nothing in Health, then one night, then three.
+    func testFirstDays() throws {
+        let app = XCUIApplication()
+        for nights in [0, 1, 3] {
+            var expected = "–"
+            if nights > 0 {
+                let seeder = XCUIApplication(bundleIdentifier: "com.example.seeder")
+                seeder.launchEnvironment["NIGHTS"] = "\(nights)"
+                seeder.launch()
+                if nights == 1 { allowHealth(in: seeder, "seeder") }
+                let status = seeder.staticTexts["status"]
+                let done = expectation(for: NSPredicate(format: "label BEGINSWITH 'done' OR label BEGINSWITH 'failed'"), evaluatedWith: status)
+                wait(for: [done], timeout: 120)
+                print("SEEDER \(nights) \(status.label)")
+                XCTAssertTrue(status.label.hasPrefix("done"), status.label)
+                expected = String(status.label.components(separatedBy: "back: ")[1].split(separator: "/")[0])
+            }
+            app.launch()
+            if nights == 0 {
+                let connect = app.buttons["Connect Apple Health"]
+                XCTAssertTrue(connect.waitForExistence(timeout: 60))
+                for _ in 0..<6 where !connect.isHittable { app.swipeUp() }
+                connect.tap()
+                allowHealth(in: app, "pulsr")
+            }
+            let found = app.staticTexts[expected].firstMatch.waitForExistence(timeout: 60)
+            report(app, "\(nights) nights, today")
+            XCTAssertTrue(found, "recovery \(expected) with \(nights) nights")
+            for screen in ["RECOVERY", "SLEEP", "STRAIN", "STRESS", "HEALTH MONITOR", "BODY AGE"] {
+                let link = app.staticTexts.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", screen, screen + " ·")).firstMatch
+                for _ in 0..<5 where !link.isHittable { app.swipeUp() }
+                guard link.isHittable else { print("SCREEN \(nights) nights, \(screen): no link"); continue }
+                link.tap()
+                sleep(2)
+                report(app, "\(nights) nights, \(screen)")
+                XCTAssertEqual(app.state, .runningForeground, screen)
+                app.navigationBars.buttons.firstMatch.tap()
+                sleep(1)
+            }
+            for tab in ["Trends", "Journal", "Coach"] {
+                for _ in 0..<2 where !app.buttons[tab].firstMatch.isHittable { app.swipeDown() }
+                app.buttons[tab].firstMatch.tap()
+                sleep(2)
+                report(app, "\(nights) nights, \(tab)")
+                XCTAssertEqual(app.state, .runningForeground, tab)
+            }
+        }
+    }
+
+    private func report(_ app: XCUIApplication, _ screen: String) {
+        func walk(_ s: XCUIElementSnapshot) -> [String] {
+            (s.elementType == .staticText && !s.label.isEmpty ? [s.label] : []) + s.children.flatMap(walk)
+        }
+        let texts = (try? app.snapshot()).map { walk($0) } ?? ["no snapshot"]
+        print("SCREEN \(screen): " + texts.joined(separator: " | ").replacingOccurrences(of: "\n", with: " "))
+    }
+
     private func allowHealth(in app: XCUIApplication, _ name: String) {
         let hosts = [app, XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService"), XCUIApplication(bundleIdentifier: "com.apple.springboard")]
         func find(_ labels: [String]) -> XCUIElement? {

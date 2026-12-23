@@ -28,6 +28,10 @@ struct SeederApp: App {
         share.insert(HKCategoryType(.sleepAnalysis)); share.insert(HKObjectType.workoutType())
         try await store.requestAuthorization(toShare: share, read: [])
 
+        var deleted = 0   // start over: remove what this app wrote before
+        for type in share {
+            deleted += (try? await store.deleteObjects(of: type, predicate: HKQuery.predicateForObjects(from: Set([HKSource.default()])))) ?? 0
+        }
         let nights = Int(ProcessInfo.processInfo.environment["NIGHTS"] ?? "") ?? 25
         let plan = SeedPlan(now: .now, nights: nights)
         var objects: [HKObject] = plan.samples.map { s in
@@ -50,6 +54,6 @@ struct SeederApp: App {
         }
         let scores = ScoreEngine.score(plan.expected, profile: UserProfile())
         func line(_ d: DayScores) -> String { "\(d.recovery.map { "\(Int($0.rounded()))" } ?? "-")/\(d.raw.hrv.map { "\(Int($0))" } ?? "-")/\(d.sleepPerformance.map { "\(Int($0.rounded()))" } ?? "-")" }
-        return "done \(objects.count) samples; today and back: " + scores.suffix(6).reversed().map(line).joined(separator: " ")
+        return "done \(objects.count) samples, \(deleted) deleted; today and back: " + scores.suffix(6).reversed().map(line).joined(separator: " ")
     }
 }
