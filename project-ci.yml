@@ -1,0 +1,47 @@
+include:
+  - project.yml
+name: PulsrCI
+targets:
+  Seeder:
+    type: application
+    platform: iOS
+    sources:
+      - path: ci/Seeder
+      - path: Shared/Models.swift
+      - path: Shared/ScoreEngine.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.seeder
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSHealthShareUsageDescription: Writes test data to the simulator.
+        INFOPLIST_KEY_NSHealthUpdateUsageDescription: Writes test data to the simulator.
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    entitlements:
+      path: ci/Seeder/Seeder.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+  PulsrUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: ci/UITests
+    dependencies:
+      - target: Pulsr
+      - target: Seeder
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.pulsr.uitests
+        TEST_TARGET_NAME: Pulsr
+schemes:
+  PulsrCI:
+    build:
+      targets:
+        Pulsr: all
+        Seeder: all
+        PulsrUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - PulsrUITests
