@@ -51,6 +51,7 @@ final class RecoveryUITests: XCTestCase {
 
     /// The first mornings: nothing in Health, then one night, then three.
     func testFirstDays() throws {
+        continueAfterFailure = true
         let app = XCUIApplication()
         for nights in [0, 1, 3] {
             var expected = "–"
@@ -63,7 +64,7 @@ final class RecoveryUITests: XCTestCase {
                 let done = expectation(for: NSPredicate(format: "label BEGINSWITH 'done' OR label BEGINSWITH 'failed'"), evaluatedWith: status)
                 wait(for: [done], timeout: 120)
                 print("SEEDER \(nights) \(status.label)")
-                XCTAssertTrue(status.label.hasPrefix("done"), status.label)
+                guard status.label.hasPrefix("done") else { return XCTFail(status.label) }
                 expected = String(status.label.components(separatedBy: "back: ")[1].split(separator: "/")[0])
             }
             app.launch()
@@ -75,18 +76,20 @@ final class RecoveryUITests: XCTestCase {
                 allowHealth(in: app, "pulsr")
             }
             let found = app.staticTexts[expected].firstMatch.waitForExistence(timeout: 60)
+            sleep(5)   // the permission sheet and the first load are still settling
             report(app, "\(nights) nights, today")
             XCTAssertTrue(found, "recovery \(expected) with \(nights) nights")
             for screen in ["RECOVERY", "SLEEP", "STRAIN", "STRESS", "HEALTH MONITOR", "BODY AGE"] {
                 let link = app.staticTexts.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", screen, screen + " ·")).firstMatch
+                let back = app.navigationBars.buttons.firstMatch
                 for _ in 0..<5 where !link.isHittable { app.swipeUp() }
-                guard link.isHittable else { print("SCREEN \(nights) nights, \(screen): no link"); continue }
-                link.tap()
-                sleep(2)
-                report(app, "\(nights) nights, \(screen)")
+                for _ in 0..<3 where !back.exists && link.isHittable { link.tap(); _ = back.waitForExistence(timeout: 10) }
                 XCTAssertEqual(app.state, .runningForeground, screen)
-                app.navigationBars.buttons.firstMatch.tap()
-                sleep(1)
+                XCTAssertTrue(back.exists, "\(screen) did not open with \(nights) nights")
+                guard back.exists else { continue }
+                report(app, "\(nights) nights, \(screen)")
+                back.tap()
+                _ = link.waitForExistence(timeout: 10)
             }
             for tab in ["Trends", "Journal", "Coach"] {
                 for _ in 0..<2 where !app.buttons[tab].firstMatch.isHittable { app.swipeDown() }
