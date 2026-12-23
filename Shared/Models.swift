@@ -52,6 +52,20 @@ struct SleepSession: Hashable {
         guard hasStages, asleep > 0 else { return nil }
         return (duration(of: .deep) + duration(of: .rem)) / asleep
     }
+
+    /// The night within one day's sleep samples. The watch also records naps; two hours without
+    /// samples starts a new block, and the block with the most sleep wins, so a nap doesn't
+    /// stretch the night across hours you spent awake.
+    static func night(from segments: [SleepSegment]) -> SleepSession? {
+        var blocks: [[SleepSegment]] = []
+        var blockEnd = Date.distantPast
+        for segment in segments.sorted(by: { $0.start < $1.start }) {
+            if segment.start.timeIntervalSince(blockEnd) >= 2 * 3600 { blocks.append([]) }
+            blocks[blocks.count - 1].append(segment)
+            blockEnd = max(blockEnd, segment.end)
+        }
+        return blocks.map { SleepSession(segments: $0) }.max { $0.asleep < $1.asleep }
+    }
 }
 
 struct HeartRatePoint: Hashable {

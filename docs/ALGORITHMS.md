@@ -14,7 +14,7 @@ All formulas live in [`Shared/ScoreEngine.swift`](../Shared/ScoreEngine.swift). 
 | Wrist temperature, SpO₂ | `appleSleepingWristTemperature`, `oxygenSaturation` | Health monitor |
 | VO₂ max, steps, active energy, workouts | various | Body age, strain detail |
 
-A night belongs to the day you woke up (sleep samples starting between 15:00 the previous day and 15:00). If several sources recorded the same night, the one with the most staged sleep wins. Nights under 2 h are treated as naps and ignored.
+A night belongs to the day you woke up (sleep samples starting between 15:00 the previous day and 15:00). If several sources recorded the same night, the one with the most staged sleep wins. Two hours or more without sleep samples split the day into blocks; the block with the most sleep is the night and the others are naps, which are ignored. Nights under 2 h are treated as naps too.
 
 ## Baselines
 

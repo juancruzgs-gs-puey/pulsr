@@ -152,7 +152,7 @@ final class HealthKitSource: HealthDataSource {
     // MARK: Sleep grouping
 
     /// Groups sleep samples into nights keyed by the day you woke up. When several apps or devices
-    /// recorded the same night, the source with the most staged data wins.
+    /// recorded the same night, the source with the most staged data wins. Naps are left out.
     private func groupSleep(_ samples: [HKCategorySample]) -> [Date: SleepSession] {
         var byNight: [Date: [String: [SleepSegment]]] = [:]
         for s in samples {
@@ -171,13 +171,11 @@ final class HealthKitSource: HealthDataSource {
             byNight[night, default: [:]][source, default: []].append(SleepSegment(stage: stage, start: s.startDate, end: s.endDate))
         }
         return byNight.compactMapValues { sources in
-            let best = sources.values.max { a, b in
-                let sa = SleepSession(segments: a), sb = SleepSession(segments: b)
-                return (sa.hasStages ? 1 : 0, sa.asleep) < (sb.hasStages ? 1 : 0, sb.asleep)
+            let best = sources.values.compactMap(SleepSession.night).max { a, b in
+                (a.hasStages ? 1 : 0, a.asleep) < (b.hasStages ? 1 : 0, b.asleep)
             }
-            guard let best, !best.isEmpty else { return nil }
-            let session = SleepSession(segments: best.sorted { $0.start < $1.start })
-            return session.asleep > 2 * 3600 ? session : nil   // ignore naps
+            guard let best, best.asleep > 2 * 3600 else { return nil }   // only a nap that day
+            return best
         }
     }
 
