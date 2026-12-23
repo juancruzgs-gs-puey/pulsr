@@ -4,6 +4,9 @@ on:
     branches: [claude/build-check-26]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
 env:
   DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
 jobs:
@@ -22,8 +25,10 @@ jobs:
           ls build/device/Build/Products/Debug-iphoneos/Pulsr.app; test ! -d build/device/Build/Products/Debug-iphoneos/Pulsr.app/Watch
       - name: Xcode project matches project.yml
         run: |
-          brew install xcodegen > /dev/null 2>&1
-          xcodegen generate --quiet && git diff --stat && git diff Pulsr.xcodeproj project.yml | head -60
+          curl -sfL --retry 3 -o xg.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  xg.zip" | shasum -a 256 -c
+          unzip -q xg.zip -d "$RUNNER_TEMP"; rm xg.zip; XG="$RUNNER_TEMP/xcodegen/bin/xcodegen"; "$XG" --version
+          "$XG" generate --quiet && git diff --stat && git diff Pulsr.xcodeproj project.yml | head -60
   simulator:
     runs-on: macos-26-intel
     timeout-minutes: 45
@@ -40,7 +45,10 @@ jobs:
           echo "SIM=$id" >> "$GITHUB_ENV"; xcrun simctl boot "$id"
       - name: Build
         run: |
-          brew install xcodegen > /dev/null 2>&1; xcodegen generate --quiet --spec project-ci.yml
+          curl -sfL --retry 3 -o xg.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  xg.zip" | shasum -a 256 -c
+          unzip -q xg.zip -d "$RUNNER_TEMP"; rm xg.zip; XG="$RUNNER_TEMP/xcodegen/bin/xcodegen"; "$XG" --version
+          "$XG" generate --quiet --spec project-ci.yml
           xcodebuild -project PulsrCI.xcodeproj -scheme PulsrCI -destination "id=$SIM" -derivedDataPath build/sim build-for-testing > sim.log 2>&1 \
             || { grep -nE 'error:|fatal' sim.log | sort -u | head -60; exit 1; }
           xcrun simctl install "$SIM" build/sim/Build/Products/Debug-iphonesimulator/Seeder.app
